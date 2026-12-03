@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twenty Questions</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <main>
+    <header><h1>Twenty Questions</h1><button id="new">New game</button></header>
+    <p id="error" role="alert" hidden></p>
+    <section id="game" hidden aria-label="Current game">
+      <div class="score"><strong id="category"></strong><span id="count"></span></div>
+      <div class="hangman" id="hangman" aria-hidden="true">
+        <div class="hangman-frame"></div>
+        <div class="hangman-figure">
+          <span class="hangman-rope"></span>
+          <span class="hangman-part hangman-head"></span>
+          <span class="hangman-part hangman-body"></span>
+          <span class="hangman-part hangman-arm-left"></span>
+          <span class="hangman-part hangman-arm-right"></span>
+          <span class="hangman-part hangman-leg-left"></span>
+          <span class="hangman-part hangman-leg-right"></span>
+        </div>
+      </div>
+      <progress id="progress" aria-label="Moves used" max="20" value="0"></progress>
+      <p id="result" role="status" hidden></p>
+      <form id="move">
+        <label for="text">Question or guess</label>
+        <input id="text" required minlength="2" maxlength="200" autocomplete="off">
+        <div class="actions">
+          <button value="ask">Ask</button>
+          <button value="guess">Guess</button>
+          <button type="button" id="hint" hidden>Use hint</button>
+        </div>
+      </form>
+      <h2>Move history</h2>
+      <ol id="history" aria-live="polite"></ol>
+    </section>
+  </main>
+</body>
+</html>

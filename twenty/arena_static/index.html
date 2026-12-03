@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twenty Questions Arena</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <h1>Twenty Questions <em>Arena</em></h1>
+      <button type="button" id="setup-button" class="quiet">Settings</button>
+      <button type="button" id="logout" class="quiet" hidden>Sign out</button>
+    </header>
+    <p role="alert" id="error" class="message error" hidden></p>
+
+    <section id="gate" class="gate" hidden>
+      <div class="gate-art" aria-hidden="true">
+        <div class="gate-orbit"></div>
+        <div class="fighter hero gate-fighter"><i></i><b></b><span></span><span></span><s></s><s></s></div>
+      </div>
+      <div class="gate-panel">
+        <h2 id="auth-title">Sign in</h2>
+        <form id="auth">
+          <label>Username
+            <input name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username">
+          </label>
+          <label>Password
+            <input id="auth-password" name="password" type="password" required maxlength="128" autocomplete="current-password">
+          </label>
+          <label id="register-email" hidden>Account email (optional)<input name="email" type="email" autocomplete="email" maxlength="254"></label>
+          <small id="register-help" hidden>Use 3–24 letters, numbers or underscores for your username, and at least 12 characters for your password.</small>
+          <button id="auth-submit">Sign in</button>
+        </form>
+        <button type="button" id="toggle-auth" class="quiet">Create an account</button>
+        <button type="button" id="forgot" class="quiet">Forgot password</button>
+        <p id="forgot-status" role="status"></p>
+      </div>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="player-bar">
+        <div><strong id="username"></strong><span class="id-line">Player ID <code id="player-id"></code></span></div>
+        <button id="start" type="button">Start duel</button>
+      </div>
+
+      <div class="layout">
+        <section class="game-panel" aria-label="Duel">
+          <div id="battle" class="battle" aria-hidden="true">
+            <div class="fighter hero"><i></i><b></b><span></span><span></span><s></s><s></s></div>
+            <div class="fighter rival"><i></i><b></b><span></span><span></span><s></s><s></s></div>
+            <div class="impact"></div>
+            <div class="effects" id="effects"></div>
+          </div>
+          <p id="battle-message" class="message" role="status">Start a duel to get your category.</p>
+          <div id="round" hidden>
+            <div class="scoreline"><strong id="category"></strong><span id="count"></span><span id="hits"></span></div>
+            <progress id="progress" value="0" max="20" aria-label="Moves used"></progress>
+            <form id="move">
+              <label>Question or guess
+                <input id="text" name="text" required minlength="2" maxlength="200" autocomplete="off">
+              </label>
+              <div class="actions">
+                <button value="ask">Ask</button>
+                <button value="guess" class="gold">Guess</button>
+                <button id="hint" type="button" class="quiet" hidden>Use hint</button>
+              </div>
+            </form>
+            <h2>Move history</h2>
+            <ol id="history"></ol>
+          </div>
+        </section>
+
+        <aside>
+          <section class="card">
+            <h2>Leaderboard</h2>
+            <p>One best winning score per player.</p>
+            <ol id="leaderboard"></ol>
+          </section>
+          <details class="card">
+            <summary>Account settings</summary>
+            <form id="rename">
+              <label>New username
+                <input name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username">
+              </label>
+              <button class="quiet">Save username</button>
+            </form>
+            <form id="account-email">
+              <label>Account email <input name="email" type="email" maxlength="254"></label>
+              <button class="quiet">Save email</button>
+            </form>
+            <form id="password">
+              <label>Current password
+                <input name="current_password" type="password" required maxlength="128" autocomplete="current-password">
+              </label>
+              <label>New password
+                <input name="new_password" type="password" required minlength="12" maxlength="128" autocomplete="new-password">
+              </label>
+              <button class="quiet">Change password</button>
+            </form>
+            <p id="account-message" role="status"></p>
+          </details>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <dialog id="setup-dialog" aria-labelledby="setup-title">
+    <form id="setup-form">
+      <h2 id="setup-title">Set up your game</h2>
+      <label>OpenAI API key <input name="key" type="password" autocomplete="off" maxlength="512"></label>
+      <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Where do I get a key?</a>
+      <details>
+        <summary>Advanced model settings</summary>
+        <label>Model <input name="model" value="gpt-4o-mini" required maxlength="100"></label>
+      </details>
+      <button type="button" id="test-key">Test key</button>
+      <details>
+        <summary>Optional password reset email</summary>
+        <p>Without email, forgotten passwords cannot be recovered. Use your email provider’s app password, rather than your normal password.</p>
+        <label>Sender address <input name="address" type="email" maxlength="254"></label>
+        <label>Email app password <input name="mailPassword" type="password" autocomplete="off" maxlength="256"></label>
+        <details>
+          <summary>Other provider</summary>
+          <label>SMTP host <input name="host" maxlength="253"></label>
+          <label>SMTP port <input name="port" type="number" min="1" max="65535" value="587"></label>
+          <label>Connection <select name="security"><option value="starttls">STARTTLS</option><option value="ssl">TLS</option></select></label>
+        </details>
+        <button type="button" id="test-email">Test email</button>
+      </details>
+      <p id="setup-status" role="status"></p>
+      <div class="actions">
+        <button id="save-key" disabled>Save and play</button>
+        <button type="button" id="skip-email" disabled>Skip email</button>
+        <button type="button" id="close-setup">Close</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <form id="reset-form">
+      <h2 id="reset-title">Reset your password</h2>
+      <label>New password <input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+      <p id="reset-status" role="status"></p>
+      <button>Save password</button>
+    </form>
+  </dialog>
+</body>
+</html>
